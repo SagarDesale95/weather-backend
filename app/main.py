@@ -2,13 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import requests
 
-# YOUR HARDCODED API KEY
 API_KEY = "6d82f31b4637967a7f9dd46bad28476c"
 BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
 
 app = FastAPI()
 
-# Allow all origins (for React frontend)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,11 +15,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ROOT (for testing)
 @app.get("/")
 def home():
-    return {"status": "Backend is running successfully with hardcoded API key"}
+    return {"status": "Backend is running"}
 
-@app.get("/weather")
+# WEATHER API (MATCH frontend & Render test)
+@app.get("/api/weather")
 def get_weather(city: str):
     params = {
         "q": city,
@@ -31,9 +31,7 @@ def get_weather(city: str):
 
     response = requests.get(BASE_URL, params=params)
 
-    # If API returns error
     if response.status_code != 200:
-        return {"error": "City not found or invalid request"}
+        return {"error": "City not found"}
 
     return response.json()
-
